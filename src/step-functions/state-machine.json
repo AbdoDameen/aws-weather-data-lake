@@ -1,0 +1,116 @@
+{
+  "Comment": "Weather Data Lake Pipeline - Orchestrates Crawl, ETL, Crawl, Query",
+  "StartAt": "RunRawCrawler",
+  "States": {
+    "RunRawCrawler": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startCrawler",
+      "Parameters": {
+        "Name": "weather-raw-crawler"
+      },
+      "Next": "WaitForRawCrawler",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "CrawlFailed"
+        }
+      ]
+    },
+    "WaitForRawCrawler": {
+      "Type": "Wait",
+      "Seconds": 30,
+      "Next": "CheckRawCrawlerStatus"
+    },
+    "CheckRawCrawlerStatus": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:getCrawler",
+      "Parameters": {
+        "Name": "weather-raw-crawler"
+      },
+      "ResultPath": "$.crawlerStatus",
+      "Next": "IsRawCrawlerReady"
+    },
+    "IsRawCrawlerReady": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.crawlerStatus.Crawler.State",
+          "StringEquals": "READY",
+          "Next": "RunETLJob"
+        }
+      ],
+      "Default": "WaitForRawCrawler"
+    },
+    "RunETLJob": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Parameters": {
+        "JobName": "weather-etl-job",
+        "Arguments": {
+          "--S3_INPUT_PATH": "s3://aws-weather-data-lake-{name}-{random}/raw/",
+          "--S3_STAGING_PATH": "s3://aws-weather-data-lake-{name}-{random}/staging/",
+          "--S3_ANALYTICS_PATH": "s3://aws-weather-data-lake-{name}-{random}/analytics/"
+        }
+      },
+      "Next": "RunAnalyticsCrawler",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "ETLFailed"
+        }
+      ]
+    },
+    "RunAnalyticsCrawler": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startCrawler",
+      "Parameters": {
+        "Name": "weather-analytics-crawler"
+      },
+      "Next": "WaitForAnalyticsCrawler",
+      "Catch": [
+        {
+          "ErrorEquals": ["States.ALL"],
+          "Next": "CrawlFailed"
+        }
+      ]
+    },
+    "WaitForAnalyticsCrawler": {
+      "Type": "Wait",
+      "Seconds": 30,
+      "Next": "CheckAnalyticsCrawlerStatus"
+    },
+    "CheckAnalyticsCrawlerStatus": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:getCrawler",
+      "Parameters": {
+        "Name": "weather-analytics-crawler"
+      },
+      "ResultPath": "$.analyticsCrawlerStatus",
+      "Next": "IsAnalyticsCrawlerReady"
+    },
+    "IsAnalyticsCrawlerReady": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.analyticsCrawlerStatus.Crawler.State",
+          "StringEquals": "READY",
+          "Next": "PipelineComplete"
+        }
+      ],
+      "Default": "WaitForAnalyticsCrawler"
+    },
+    "PipelineComplete": {
+      "Type": "Succeed"
+    },
+    "CrawlFailed": {
+      "Type": "Fail",
+      "Cause": "Crawler failed or encountered an error",
+      "Error": "CrawlerError"
+    },
+    "ETLFailed": {
+      "Type": "Fail",
+      "Cause": "Glue ETL job failed",
+      "Error": "ETLError"
+    }
+  }
+}

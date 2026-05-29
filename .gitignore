@@ -1,0 +1,80 @@
+# ── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+*.whl
+
+# ── Jupyter / Notebooks ─────────────────────────────────────────────────────
+.ipynb_checkpoints/
+*.ipynb
+
+# ── IDE & Editors ───────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── AWS ─────────────────────────────────────────────────────────────────────
+# AWS CLI credentials (NEVER commit these)
+.aws/
+credentials
+config
+
+# SAM / CloudFormation
+.sam/
+*.out.yaml
+*.out.yml
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+
+# ── Data ─────────────────────────────────────────────────────────────────────
+# Raw data files — too large for git, download from Kaggle
+*.csv
+*.tsv
+*.parquet
+*.json.gz
+data/
+datasets/
+
+# ── Environment & Secrets ───────────────────────────────────────────────────
+.env
+.env.*
+*.pem
+*.key
+*.cert
+secrets/
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+
+# ── OS ──────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.desktop.ini
+
+# ── Docker ──────────────────────────────────────────────────────────────────
+docker-compose.override.yml
+
+# ── Glue / ETL workspaces ───────────────────────────────────────────────────
+glue-python-scripts/
+glue-assets/
+
+# ── Miscellaneous ───────────────────────────────────────────────────────────
+*.zip
+*.tar.gz
+tmp/
+temp/

@@ -1,0 +1,34 @@
+{
+  "Name": "weather-raw-crawler",
+  "Role": "arn:aws:iam::ACCOUNT_ID:role/glue-data-lake-role",
+  "DatabaseName": "weather_db",
+  "Description": "Crawls the raw CSV data to discover schema in the Glue Data Catalog",
+  "Targets": {
+    "S3Targets": [
+      {
+        "Path": "s3://aws-weather-data-lake-{name}-{random}/raw/",
+        "Exclusions": [],
+        "ConnectionName": ""
+      }
+    ],
+    "JdbcTargets": [],
+    "MongoDBTargets": [],
+    "DynamoDBTargets": [],
+    "CatalogTargets": []
+  },
+  "SchemaChangePolicy": {
+    "UpdateBehavior": "UPDATE_IN_DATABASE",
+    "DeleteBehavior": "DEPRECATE_IN_DATABASE"
+  },
+  "RecrawlPolicy": {
+    "RecrawlBehavior": "CRAWL_EVERYTHING"
+  },
+  "LineageConfiguration": {
+    "CrawlerLineageSettings": "ENABLE"
+  },
+  "Configuration": "{\"Version\":1.0,\"CrawlerOutput\":{\"Partitions\":{\"AddOrUpdateBehavior\":\"InheritFromTable\"},\"Tables\":{\"AddOrUpdateBehavior\":\"MergeNewColumns\"}}}",
+  "Classifiers": "",
+  "TablePrefix": "",
+  "Schedule": "",
+  "CrawlElasticSearch": false
+}
